@@ -146,6 +146,7 @@ if ($("#edit")) {
   let dirty = false;
   const showKey = () => { $("#setup").hidden = !!getKey(); form.hidden = !getKey(); $("#forget").hidden = !getKey(); };
   showKey();
+  $("#loading")?.remove();
   $("#key-error").textContent = problem;
   if (problem) { $("#setup").hidden = false; form.hidden = true; }
   $("#setup").onsubmit = async e => {
