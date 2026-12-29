@@ -7,11 +7,16 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Huninn&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261229b">
+<link rel="stylesheet" href="style.css?v=20261229c">
 </head>
 <body>
 <nav class="top"><a href="index.html">Sara Bakery</a><a href="index.html#recipes">所有食譜</a></nav>
 <main class="wrap narrow">
+  <section id="existing" hidden>
+    <h1>管理配方</h1>
+    <h2>編輯現有的麵包</h2>
+    <div class="pick" id="pick"></div>
+  </section>
   <h1 id="title">新增配方</h1>
   <p id="loading">載入中…如果一直停在這裡，請重新整理這一頁。</p>
   <form id="setup" hidden>
@@ -57,7 +62,7 @@
   <datalist id="group-names"><option value="麵團"><option value="湯種"><option value="內餡"><option value="表面"></datalist>
 </main>
 <footer>Sara Bakery</footer>
-<script src="recipes.js?v=20261229b"></script>
-<script src="app.js?v=20261229b"></script>
+<script src="recipes.js?v=20261229c"></script>
+<script src="app.js?v=20261229c"></script>
 </body>
 </html>

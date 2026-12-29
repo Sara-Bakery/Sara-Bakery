@@ -29,7 +29,7 @@ const clean = r => {
   const count = Number(r.count);
   if (!text(r.id) || !text(r.name) || !groups.length || !Number.isInteger(count) || count < 1 || count > 200) return null;
   return {
-    id: text(r.id), name: text(r.name), category: text(r.category) || "其他", art: Object.hasOwn(ART, r.art) ? r.art : "toast", photo: "",
+    id: text(r.id), name: text(r.name), category: text(r.category) || "其他", art: Object.hasOwn(ART, r.art) ? r.art : "toast", photo: text(r.photo),
     intro: text(r.intro), count, unit: text(r.unit) || "個", time: text(r.time), bake: text(r.bake),
     groups, steps: (Array.isArray(r.steps) ? r.steps : []).map(text).filter(Boolean), tip: text(r.tip),
   };
@@ -75,10 +75,11 @@ if (!getKey() || problem) try {
   const res = await fetch("my-recipes.json", { cache: "no-cache" });
   mine = res.ok ? await res.json() : [];
 } catch { }
-mine = (Array.isArray(mine) ? mine : []).map(clean).filter(r => r && !RECIPES.some(x => x.id === r.id));
-const ALL = [...mine, ...RECIPES];
+mine = (Array.isArray(mine) ? mine : []).map(clean).filter(Boolean);
+// 改過的範例和原本的 id 相同，會取代 recipes.js 裡的那份
+const isExample = r => RECIPES.some(x => x.id === r.id);
+const ALL = [...mine.filter(r => !isExample(r)), ...RECIPES.map(r => mine.find(x => x.id === r.id) || r)];
 const isMine = r => mine.includes(r);
-const canEdit = r => isMine(r) && getKey();
 
 if ($("#grid")) {
   $("#hero").innerHTML = ["boule", "toast", "cinnamon", "shio", "bagel"].map(art).join("");
@@ -108,7 +109,7 @@ if ($("#recipe")) {
   if (!r) $("#recipe").innerHTML = `<div class="wrap"><h1>找不到這份食譜</h1><p><a href="index.html">回到所有食譜</a></p></div>`;
   else {
     document.title = `${r.name}｜Sara Bakery`;
-    $("#recipe").innerHTML = `<section class="intro"><div><h1>${esc(r.name)}</h1><p>${esc(r.intro)}</p><dl>${[["時間", r.time], ["烘烤", r.bake]].filter(x => x[1]).map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>${canEdit(r) ? `<div class="own"><a class="button" href="edit.html?id=${encodeURIComponent(r.id)}">編輯</a><button type="button" class="soft" id="delete">刪除</button></div><p id="message" class="error" role="alert"></p>` : ""}</div><div class="pic">${pic(r)}</div></section>
+    $("#recipe").innerHTML = `<section class="intro"><div><h1>${esc(r.name)}</h1><p>${esc(r.intro)}</p><dl>${[["時間", r.time], ["烘烤", r.bake]].filter(x => x[1]).map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>${getKey() ? `<div class="own"><a class="button" href="edit.html?id=${encodeURIComponent(r.id)}">編輯</a>${isMine(r) ? `<button type="button" class="soft" id="delete">${isExample(r) ? "還原成範例" : "刪除"}</button>` : ""}</div><p id="message" class="error" role="alert"></p>` : ""}</div><div class="pic">${pic(r)}</div></section>
     <div class="wrap cols"><section><h2>材料</h2><div class="amount"><label for="count">我要做</label><button type="button" id="less" aria-label="減少">−</button><input id="count" type="number" min="1" max="200" inputmode="numeric" value="${r.count}"><button type="button" id="more" aria-label="增加">＋</button><span>${esc(r.unit)}</span></div><div id="items"></div></section>
     <section><h2>做法</h2><small>${r.steps.length ? `步驟裡的份數和烤模以 ${r.count} ${esc(r.unit)}為準。` : "還沒有寫步驟。"}</small><ol>${r.steps.map((s, i) => `<li><label><input type="checkbox" id="step${i}"><span>${esc(s)}</span></label></li>`).join("")}</ol>${r.tip ? `<p class="tip">${esc(r.tip)}</p>` : ""}<button type="button" class="button" id="print">列印食譜</button></section></div>`;
     const g = n => (n < 10 ? Math.round(n * 10) / 10 : Math.round(n)) + " g";
@@ -124,12 +125,12 @@ if ($("#recipe")) {
     $("#less").onclick = () => step(-1);
     $("#more").onclick = () => step(1);
     $("#print").onclick = () => print();
-    if (canEdit(r)) $("#delete").onclick = async e => {
-      if (!confirm(`要從網站上刪除「${r.name}」嗎？`)) return;
+    if ($("#delete")) $("#delete").onclick = async e => {
+      if (!confirm(isExample(r) ? `要放棄「${r.name}」的修改，還原成原本的範例嗎？` : `要從網站上刪除「${r.name}」嗎？`)) return;
       e.target.disabled = true;
       $("#message").textContent = "";
       try {
-        await commit(`刪除配方：${r.name}`, list => list.filter(x => x?.id !== r.id));
+        await commit(`${isExample(r) ? "還原範例" : "刪除配方"}：${r.name}`, list => list.filter(x => x?.id !== r.id));
         location.href = "index.html#recipes";
       } catch (err) {
         $("#message").textContent = err.message;
@@ -142,7 +143,7 @@ if ($("#recipe")) {
 
 if ($("#edit")) {
   const form = $("#edit"), f = form.elements, id = new URLSearchParams(location.search).get("id");
-  const old = mine.find(r => r.id === id);
+  const old = ALL.find(r => r.id === id);
   let dirty = false;
   const showKey = () => { $("#setup").hidden = !!getKey(); form.hidden = !getKey(); $("#forget").hidden = !getKey(); };
   showKey();
@@ -171,6 +172,8 @@ if ($("#edit")) {
     localStorage.removeItem(KEY);
     location.reload();
   };
+  $("#existing").hidden = !getKey() || !!problem || !!id;
+  $("#pick").innerHTML = ALL.map(r => `<a class="soft" href="edit.html?id=${encodeURIComponent(r.id)}">${esc(r.name)}</a>`).join("");
   if (id && !old && !problem && getKey()) {
     form.hidden = true;
     $("#title").textContent = "找不到這份配方";
@@ -248,7 +251,7 @@ if ($("#edit")) {
     if (!groups.length) return fail("請至少填一樣材料和重量。", form.querySelector(".what"));
     const r = clean({
       id: old ? old.id : "my-" + Date.now().toString(36), name: f.name.value, category: f.category.value, art: f.art.value,
-      intro: f.intro.value, count, unit: f.unit.value, time: f.time.value, bake: f.bake.value, groups, steps: f.steps.value.split("\n"), tip: f.tip.value,
+      intro: f.intro.value, count, unit: f.unit.value, time: f.time.value, bake: f.bake.value, photo: old?.photo, groups, steps: f.steps.value.split("\n"), tip: f.tip.value,
     });
     const button = form.querySelector(".button");
     $("#error").textContent = "";
