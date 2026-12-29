@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>新增配方｜Sara Bakery</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Huninn&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav class="top"><a href="index.html">Sara Bakery</a><a href="index.html#recipes">所有食譜</a></nav>
+<main class="wrap narrow">
+  <h1 id="title">新增配方</h1>
+  <p>有 * 的一定要填，其他可以之後再補。配方會存在這台裝置的瀏覽器裡。</p>
+  <form id="edit" novalidate>
+    <label>配方名稱 *<input name="name" maxlength="60" placeholder="例如：蜂蜜吐司"></label>
+    <div class="row">
+      <label>可以做幾份 *<input name="count" type="number" min="1" max="200" step="1" inputmode="numeric" value="1"></label>
+      <label>單位<input name="unit" maxlength="10" list="units" placeholder="個"></label>
+      <label>分類<input name="category" maxlength="20" list="cats" placeholder="其他"></label>
+    </div>
+    <h2>材料 *</h2>
+    <p><small>重量單位是公克。按 Enter 會跳到下一格，最後一格會自動加一行。</small></p>
+    <div id="groups"></div>
+    <button type="button" class="soft" id="add-group">＋ 加一組材料（湯種、內餡…）</button>
+    <h2>做法</h2>
+    <label>一行寫一個步驟，不用打編號<textarea name="steps" rows="7" placeholder="麵團材料揉到光滑&#10;發酵 60 分鐘"></textarea></label>
+    <div class="row">
+      <label>總時間<input name="time" maxlength="40" placeholder="約 3 小時"></label>
+      <label>烘烤<input name="bake" maxlength="60" placeholder="180°C，35 分鐘"></label>
+    </div>
+    <h2>其他</h2>
+    <label>一句介紹<input name="intro" maxlength="100"></label>
+    <label>小提醒<input name="tip" maxlength="200"></label>
+    <fieldset id="arts"><legend>插圖</legend></fieldset>
+    <p id="error" class="error" role="alert"></p>
+    <button class="button">存檔</button>
+  </form>
+  <datalist id="units"><option value="個"><option value="條"><option value="盤"></datalist>
+  <datalist id="cats"></datalist>
+  <datalist id="group-names"><option value="麵團"><option value="湯種"><option value="內餡"><option value="表面"></datalist>
+</main>
+<footer>Sara Bakery</footer>
+<script src="recipes.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

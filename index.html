@@ -16,6 +16,7 @@
     <h1>Sara Bakery</h1>
     <p>我的麵包食譜。選一款，輸入想做的數量，材料會自動換算。</p>
     <a class="button" href="#recipes">看食譜</a>
+    <a class="button" href="edit.html">新增配方</a>
   </div>
   <div class="table" id="hero" aria-hidden="true"></div>
 </header>
@@ -25,8 +26,17 @@
     <input id="search" type="search" placeholder="搜尋麵包或材料" aria-label="搜尋麵包或材料">
   </div>
   <div class="filters" id="filters" role="group" aria-label="分類"></div>
-  <p><small>目前是範例食譜，尚未試做。</small></p>
+  <p><small>沒有標「我的配方」的是範例食譜，尚未試做。</small></p>
   <div class="grid" id="grid" aria-live="polite"></div>
+  <section class="mine">
+    <h2>我的配方</h2>
+    <p>自己輸入的配方只存在這台裝置的瀏覽器裡。清除瀏覽資料，或 iPhone、Mac 的 Safari 太久沒打開這個網站，都可能不見，請記得下載備份；換裝置時用備份檔還原。</p>
+    <a class="button" href="edit.html">新增配方</a>
+    <button type="button" class="soft" id="backup">下載備份</button>
+    <button type="button" class="soft" id="restore">從備份還原</button>
+    <input type="file" id="file" accept=".json,application/json" hidden>
+    <p id="message" class="error" role="alert"></p>
+  </section>
 </main>
 <footer>Sara Bakery</footer>
 <script src="recipes.js"></script>
