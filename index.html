@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sara Bakery 麵包食譜</title>
+<meta name="description" content="Sara Bakery 的家庭麵包食譜，份量可以自動換算。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Huninn&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="hero">
+  <div class="hero-text">
+    <h1>Sara Bakery</h1>
+    <p>我的麵包食譜。選一款，輸入想做的數量，材料會自動換算。</p>
+    <a class="button" href="#recipes">看食譜</a>
+  </div>
+  <div class="table" id="hero" aria-hidden="true"></div>
+</header>
+<main id="recipes" class="wrap">
+  <div class="tools">
+    <h2>今天烤什麼</h2>
+    <input id="search" type="search" placeholder="搜尋麵包或材料" aria-label="搜尋麵包或材料">
+  </div>
+  <div class="filters" id="filters" role="group" aria-label="分類"></div>
+  <p><small>目前是範例食譜，尚未試做。</small></p>
+  <div class="grid" id="grid" aria-live="polite"></div>
+</main>
+<footer>Sara Bakery</footer>
+<script src="recipes.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
