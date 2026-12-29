@@ -16,6 +16,7 @@
     <h1>Sara Bakery</h1>
     <p>我的麵包食譜。選一款，輸入想做的數量，材料會自動換算。</p>
     <a class="button" href="#recipes">看食譜</a>
+    <a class="button" id="new" href="edit.html" hidden>新增配方</a>
   </div>
   <div class="table" id="hero" aria-hidden="true"></div>
 </header>
@@ -25,10 +26,11 @@
     <input id="search" type="search" placeholder="搜尋麵包或材料" aria-label="搜尋麵包或材料">
   </div>
   <div class="filters" id="filters" role="group" aria-label="分類"></div>
-  <p><small>目前是範例食譜，尚未試做。</small></p>
+  <p id="message" class="error" role="alert"></p>
+  <p><small>目前的範例食譜尚未試做。</small></p>
   <div class="grid" id="grid" aria-live="polite"></div>
 </main>
-<footer>Sara Bakery</footer>
+<footer>Sara Bakery<br><a href="edit.html"><small>管理配方</small></a></footer>
 <script src="recipes.js"></script>
 <script src="app.js"></script>
 </body>
