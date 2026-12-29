@@ -12,8 +12,12 @@ const ART = {
 const art = k => `<svg viewBox="0 0 240 180" aria-hidden="true"><ellipse cx="126" cy="156" rx="104" ry="13" fill="#3a1a0a" opacity=".2"/>${ART[k] || ART.toast}</svg>`;
 const pic = r => r.photo ? `<img src="${esc(r.photo)}" alt="${esc(r.name)}">` : art(r.art);
 
-// 自己輸入的配方存在瀏覽器的 localStorage，格式和 recipes.js 相同
-const KEY = "sara-bakery-recipes";
+// 在網站上輸入的配方存在 repo 的 my-recipes.json，格式和 recipes.js 相同，所有人都看得到。
+// 存檔要用 GitHub 金鑰，金鑰只存在輸入它的那個瀏覽器，不會寫進網站。
+const FILE = "https://api.github.com/repos/Sara-Bakery/Sara-Bakery/contents/my-recipes.json";
+const BLOBS = "https://api.github.com/repos/Sara-Bakery/Sara-Bakery/git/blobs";
+const KEY = "sara-bakery-github-key";
+const getKey = () => { try { return localStorage.getItem(KEY); } catch { return null; } };
 const text = v => v == null ? "" : String(v).trim();
 // 整理成固定格式；缺名稱、份數或材料時回傳 null
 const clean = r => {
@@ -30,16 +34,51 @@ const clean = r => {
     groups, steps: (Array.isArray(r.steps) ? r.steps : []).map(text).filter(Boolean), tip: text(r.tip),
   };
 };
-const load = () => {
-  try { return JSON.parse(localStorage.getItem(KEY) || "[]").map(clean).filter(Boolean); } catch { return []; }
+const api = async (key, url, method = "GET", body) => {
+  let res;
+  try {
+    res = await fetch(url, { method, cache: "no-store", body: body && JSON.stringify(body), headers: { Accept: "application/vnd.github+json", Authorization: `Bearer ${key}` } });
+  } catch { throw new Error("連不到 GitHub，請檢查網路再試一次。"); }
+  if (res.ok) return res.json();
+  const msg = {
+    401: "金鑰無效或已過期，請重新設定金鑰。",
+    403: "金鑰沒有寫入權限，或 GitHub 暫時限制存取。請確認金鑰有選 Sara-Bakery，權限是 Contents: Read and write。",
+    404: "金鑰看不到 Sara-Bakery 這個存放庫，請確認建立金鑰時有選到它。",
+  }[res.status] || `GitHub 沒有接受（代碼 ${res.status}），請稍後再試。`;
+  throw Object.assign(new Error(msg), { status: res.status });
 };
-const save = list => {
-  try { localStorage.setItem(KEY, JSON.stringify(list)); return true; } catch { return false; }
+// 讀出目前的配方檔；檔案壞掉時丟出錯誤，避免之後存檔把它蓋掉
+const read = async key => {
+  const file = await api(key, FILE);
+  let list;
+  try { list = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(file.content), c => c.charCodeAt(0)))); } catch { }
+  if (!Array.isArray(list)) throw new Error("網站上的配方檔 my-recipes.json 格式壞了，為了不蓋掉資料，先不存檔。");
+  return { list, sha: file.sha };
 };
-const NO_SAVE = "存檔失敗：瀏覽器不允許儲存或空間已滿。如果正在用無痕模式，請改用一般視窗。";
-const mine = load();
+// 每次都先讀最新內容再改；剛好有別的裝置同時存檔（409）就重讀再試
+const commit = async (message, change) => {
+  for (let tries = 0; ; tries++) {
+    const { list, sha } = await read(getKey());
+    const bytes = new TextEncoder().encode(JSON.stringify(change(list), null, 2) + "\n");
+    let content = "";
+    for (const b of bytes) content += String.fromCharCode(b);
+    try { return await api(getKey(), FILE, "PUT", { message, content: btoa(content), sha }); } catch (e) {
+      if (e.status !== 409 || tries >= 2) throw e;
+    }
+  }
+};
+
+(async () => {
+let mine = [], problem = "";
+if (getKey()) try { mine = (await read(getKey())).list; } catch (e) { problem = e.message; }
+if (!getKey() || problem) try {
+  const res = await fetch("my-recipes.json", { cache: "no-cache" });
+  mine = res.ok ? await res.json() : [];
+} catch { }
+mine = (Array.isArray(mine) ? mine : []).map(clean).filter(r => r && !RECIPES.some(x => x.id === r.id));
 const ALL = [...mine, ...RECIPES];
 const isMine = r => mine.includes(r);
+const canEdit = r => isMine(r) && getKey();
 
 if ($("#grid")) {
   $("#hero").innerHTML = ["boule", "toast", "cinnamon", "shio", "bagel"].map(art).join("");
@@ -50,7 +89,7 @@ if ($("#grid")) {
     const q = $("#search").value.trim().toLowerCase();
     const list = ALL.filter(r => (cat === "全部" || r.category === cat) &&
       [r.name, r.intro, ...r.groups.flatMap(g => g.items.map(i => i[0]))].join(" ").toLowerCase().includes(q));
-    $("#grid").innerHTML = list.map(r => `<a class="card" href="recipe.html?id=${encodeURIComponent(r.id)}"><div class="pic">${pic(r)}</div><h3>${esc(r.name)}</h3><p>${esc(r.intro)}</p><small>${isMine(r) ? "我的配方・" : ""}${r.count} ${esc(r.unit)}${r.time ? "・" + esc(r.time) : ""}</small></a>`).join("") || "<p>找不到符合的食譜，換個關鍵字試試。</p>";
+    $("#grid").innerHTML = list.map(r => `<a class="card" href="recipe.html?id=${encodeURIComponent(r.id)}"><div class="pic">${pic(r)}</div><h3>${esc(r.name)}</h3><p>${esc(r.intro)}</p><small>${r.count} ${esc(r.unit)}${r.time ? "・" + esc(r.time) : ""}</small></a>`).join("") || "<p>找不到符合的食譜，換個關鍵字試試。</p>";
   };
   $("#filters").onclick = e => {
     if (e.target.tagName !== "BUTTON") return;
@@ -60,29 +99,8 @@ if ($("#grid")) {
   };
   $("#search").oninput = draw;
   draw();
-  $("#backup").hidden = !mine.length;
-  $("#backup").onclick = () => {
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([JSON.stringify(load(), null, 2)], { type: "application/json" }));
-    a.download = "sara-bakery-配方備份.json";
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-  };
-  $("#restore").onclick = () => $("#file").click();
-  $("#file").onchange = async e => {
-    const file = e.target.files[0];
-    e.target.value = "";
-    if (!file) return;
-    let data;
-    try { data = JSON.parse(await file.text()); } catch { }
-    const list = (Array.isArray(data) ? data : []).map(clean).filter(r => r && !RECIPES.some(x => x.id === r.id));
-    if (!list.length) return void ($("#message").textContent = "這個檔案裡沒有可以還原的配方，請選之前下載的備份檔。");
-    const now = load(), same = list.filter(r => now.some(x => x.id === r.id)).length;
-    if (same && !confirm(`有 ${same} 份配方已經在這台裝置上，要用備份檔的內容蓋過去嗎？`)) return;
-    const all = new Map([...now, ...list].map(r => [r.id, r]));
-    if (save([...all.values()])) location.reload();
-    else $("#message").textContent = NO_SAVE;
-  };
+  $("#new").hidden = !getKey();
+  $("#message").textContent = problem;
 }
 
 if ($("#recipe")) {
@@ -90,7 +108,7 @@ if ($("#recipe")) {
   if (!r) $("#recipe").innerHTML = `<div class="wrap"><h1>找不到這份食譜</h1><p><a href="index.html">回到所有食譜</a></p></div>`;
   else {
     document.title = `${r.name}｜Sara Bakery`;
-    $("#recipe").innerHTML = `<section class="intro"><div><h1>${esc(r.name)}</h1><p>${esc(r.intro)}</p><dl>${[["時間", r.time], ["烘烤", r.bake]].filter(x => x[1]).map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>${isMine(r) ? `<div class="own"><a class="button" href="edit.html?id=${encodeURIComponent(r.id)}">編輯</a><button type="button" class="soft" id="delete">刪除</button></div>` : ""}</div><div class="pic">${pic(r)}</div></section>
+    $("#recipe").innerHTML = `<section class="intro"><div><h1>${esc(r.name)}</h1><p>${esc(r.intro)}</p><dl>${[["時間", r.time], ["烘烤", r.bake]].filter(x => x[1]).map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>${canEdit(r) ? `<div class="own"><a class="button" href="edit.html?id=${encodeURIComponent(r.id)}">編輯</a><button type="button" class="soft" id="delete">刪除</button></div><p id="message" class="error" role="alert"></p>` : ""}</div><div class="pic">${pic(r)}</div></section>
     <div class="wrap cols"><section><h2>材料</h2><div class="amount"><label for="count">我要做</label><button type="button" id="less" aria-label="減少">−</button><input id="count" type="number" min="1" max="200" inputmode="numeric" value="${r.count}"><button type="button" id="more" aria-label="增加">＋</button><span>${esc(r.unit)}</span></div><div id="items"></div></section>
     <section><h2>做法</h2><small>${r.steps.length ? `步驟裡的份數和烤模以 ${r.count} ${esc(r.unit)}為準。` : "還沒有寫步驟。"}</small><ol>${r.steps.map((s, i) => `<li><label><input type="checkbox" id="step${i}"><span>${esc(s)}</span></label></li>`).join("")}</ol>${r.tip ? `<p class="tip">${esc(r.tip)}</p>` : ""}<button type="button" class="button" id="print">列印食譜</button></section></div>`;
     const g = n => (n < 10 ? Math.round(n * 10) / 10 : Math.round(n)) + " g";
@@ -106,10 +124,17 @@ if ($("#recipe")) {
     $("#less").onclick = () => step(-1);
     $("#more").onclick = () => step(1);
     $("#print").onclick = () => print();
-    if (isMine(r)) $("#delete").onclick = () => {
-      if (!confirm(`要刪除「${r.name}」嗎？刪除後無法復原。`)) return;
-      if (save(load().filter(x => x.id !== r.id))) location.href = "index.html#recipes";
-      else alert(NO_SAVE);
+    if (canEdit(r)) $("#delete").onclick = async e => {
+      if (!confirm(`要從網站上刪除「${r.name}」嗎？`)) return;
+      e.target.disabled = true;
+      $("#message").textContent = "";
+      try {
+        await commit(`刪除配方：${r.name}`, list => list.filter(x => x?.id !== r.id));
+        location.href = "index.html#recipes";
+      } catch (err) {
+        $("#message").textContent = err.message;
+        e.target.disabled = false;
+      }
     };
     draw();
   }
@@ -119,6 +144,36 @@ if ($("#edit")) {
   const form = $("#edit"), f = form.elements, id = new URLSearchParams(location.search).get("id");
   const old = mine.find(r => r.id === id);
   let dirty = false;
+  const showKey = () => { $("#setup").hidden = !!getKey(); form.hidden = !getKey(); $("#forget").hidden = !getKey(); };
+  showKey();
+  $("#key-error").textContent = problem;
+  if (problem) { $("#setup").hidden = false; form.hidden = true; }
+  $("#setup").onsubmit = async e => {
+    e.preventDefault();
+    const key = $("#key").value.trim(), button = e.submitter || $("#setup .button");
+    if (!key) return void ($("#key-error").textContent = "請貼上金鑰。");
+    button.disabled = true;
+    $("#key-error").textContent = "";
+    try {
+      await read(key);
+      // 建一個沒有人引用的 blob，不會改到網站，只用來確認金鑰能寫入
+      await api(key, BLOBS, "POST", { content: "key check", encoding: "utf-8" });
+      try { localStorage.setItem(KEY, key); } catch { throw new Error("瀏覽器不允許儲存金鑰。如果正在用無痕模式，請改用一般視窗。"); }
+      location.reload();
+    } catch (err) {
+      $("#key-error").textContent = err.message;
+      button.disabled = false;
+    }
+  };
+  $("#forget").onclick = () => {
+    if (!confirm("要移除這台裝置上的金鑰嗎？網站上的配方不會受影響。")) return;
+    localStorage.removeItem(KEY);
+    location.reload();
+  };
+  if (id && !old && !problem && getKey()) {
+    form.hidden = true;
+    $("#title").textContent = "找不到這份配方";
+  }
   const row = ([a, w] = ["", ""]) => `<div class="item"><input class="what" aria-label="材料" placeholder="材料" maxlength="40" value="${esc(a)}"><input class="grams" aria-label="公克" placeholder="公克" type="number" min="0" step="any" inputmode="decimal" value="${esc(w)}"><button type="button" class="soft remove" aria-label="刪除這行">×</button></div>`;
   const group = x => `<section class="group"><div class="row"><label>這組的名稱<input class="group-name" list="group-names" maxlength="20" value="${esc(x.name)}"></label><label class="check"><input class="fixed" type="checkbox"${x.fixed ? " checked" : ""}>份量固定，不跟著數量換算</label></div><div class="items">${x.items.map(row).join("")}</div><button type="button" class="soft add">＋ 加材料</button></section>`;
   const blank = name => ({ name, items: [["", ""], ["", ""], ["", ""]] });
@@ -165,7 +220,7 @@ if ($("#edit")) {
     else if (box.nextElementSibling) box.nextElementSibling.querySelector("input").focus();
     else add(box.parentElement, true);
   };
-  form.onsubmit = e => {
+  form.onsubmit = async e => {
     e.preventDefault();
     for (const x of form.querySelectorAll("[aria-invalid]")) x.removeAttribute("aria-invalid");
     const fail = (msg, el) => {
@@ -194,10 +249,19 @@ if ($("#edit")) {
       id: old ? old.id : "my-" + Date.now().toString(36), name: f.name.value, category: f.category.value, art: f.art.value,
       intro: f.intro.value, count, unit: f.unit.value, time: f.time.value, bake: f.bake.value, groups, steps: f.steps.value.split("\n"), tip: f.tip.value,
     });
-    const now = load(), at = now.findIndex(x => x.id === r.id);
-    if (at < 0) now.unshift(r); else now[at] = r;
-    if (!save(now)) return fail(NO_SAVE);
+    const button = form.querySelector(".button");
+    $("#error").textContent = "";
+    button.disabled = true;
+    button.textContent = "存檔中…";
+    try {
+      await commit(`${old ? "修改" : "新增"}配方：${r.name}`, list => list.some(x => x?.id === r.id) ? list.map(x => x?.id === r.id ? r : x) : [r, ...list]);
+    } catch (err) {
+      button.disabled = false;
+      button.textContent = "存檔";
+      return fail(err.message + "剛才輸入的內容還在這一頁。");
+    }
     dirty = false;
     location.href = "recipe.html?id=" + encodeURIComponent(r.id);
   };
 }
+})();

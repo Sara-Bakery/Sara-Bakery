@@ -39,10 +39,10 @@ footer{background:var(--blue);color:#fff;text-align:center;padding:32px;font-siz
 [hidden]{display:none!important}
 .soft{font:inherit;color:inherit;min-height:44px;min-width:44px;border:0;border-radius:99px;background:var(--soft);padding:6px 18px;cursor:pointer}
 .own{display:flex;align-items:center;gap:12px;margin-top:12px}.own .button{margin:0}.own .soft{background:#fff}
-.mine{margin-top:56px}.error{color:#b3201a;font-weight:600}
+.forget{margin-top:48px}.plain{list-style:decimal;padding-left:24px}:disabled{opacity:.6;cursor:wait}.error{color:#b3201a;font-weight:600}
 .narrow{max-width:760px}
-#edit h2{margin:36px 0 8px}#edit label{display:block;margin:12px 0}
-#edit input:not([type=radio],[type=checkbox]),#edit textarea{font:inherit;color:inherit;display:block;width:100%;min-height:44px;border:2px solid var(--ink);border-radius:12px;padding:7px 12px;background:#fff}
+#edit h2{margin:36px 0 8px}#setup label,#edit label{display:block;margin:12px 0}
+#key,#edit input:not([type=radio],[type=checkbox]),#edit textarea{font:inherit;color:inherit;display:block;width:100%;min-height:44px;border:2px solid var(--ink);border-radius:12px;padding:7px 12px;background:#fff}
 #edit [aria-invalid]{border-color:#b3201a!important;background:#fff3f1!important}
 .row{display:flex;flex-wrap:wrap;gap:0 16px}.row label{flex:1 1 150px}
 .group{background:var(--soft);border-radius:20px;padding:8px 18px 18px;margin:12px 0}.group .soft{background:#fff}

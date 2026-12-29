@@ -13,8 +13,20 @@
 <nav class="top"><a href="index.html">Sara Bakery</a><a href="index.html#recipes">所有食譜</a></nav>
 <main class="wrap narrow">
   <h1 id="title">新增配方</h1>
-  <p>有 * 的一定要填，其他可以之後再補。配方會存在這台裝置的瀏覽器裡。</p>
-  <form id="edit" novalidate>
+  <form id="setup" hidden>
+    <p>存檔需要一組 GitHub 金鑰，每台要輸入配方的裝置設定一次就好。</p>
+    <ol class="plain">
+      <li>打開 <a href="https://github.com/settings/personal-access-tokens/new?name=Sara+Bakery&amp;target_name=Sara-Bakery&amp;expires_in=366&amp;contents=write" target="_blank" rel="noopener">GitHub 建立金鑰的頁面</a>，名稱、權限和一年期限已經幫你填好。</li>
+      <li>確認 Resource owner 是 Sara-Bakery。在 Repository access 選 Only select repositories，再選 Sara-Bakery。</li>
+      <li>按最下面的 Generate token，複製出現的金鑰，貼到這裡。</li>
+    </ol>
+    <label>GitHub 金鑰<input id="key" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…"></label>
+    <p><small>金鑰只存在這台裝置的瀏覽器，不會公開。拿到它的人可以改這個網站，請不要傳給別人，也不要在共用電腦上設定。</small></p>
+    <p id="key-error" class="error" role="alert"></p>
+    <button class="button">確認金鑰</button>
+  </form>
+  <form id="edit" novalidate hidden>
+    <p>有 * 的一定要填，其他可以之後再補。存檔後所有人都看得到，網站約幾分鐘後更新。</p>
     <label>配方名稱 *<input name="name" maxlength="60" placeholder="例如：蜂蜜吐司"></label>
     <div class="row">
       <label>可以做幾份 *<input name="count" type="number" min="1" max="200" step="1" inputmode="numeric" value="1"></label>
@@ -38,6 +50,7 @@
     <p id="error" class="error" role="alert"></p>
     <button class="button">存檔</button>
   </form>
+  <button type="button" class="soft forget" id="forget" hidden>移除這台裝置的金鑰</button>
   <datalist id="units"><option value="個"><option value="條"><option value="盤"></datalist>
   <datalist id="cats"></datalist>
   <datalist id="group-names"><option value="麵團"><option value="湯種"><option value="內餡"><option value="表面"></datalist>
