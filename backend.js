@@ -42,7 +42,7 @@ const store = (() => {
       let data;
       try { data = "z" + base64(new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream("deflate-raw"))).arrayBuffer())); } catch { data = "j" + base64(bytes); }
       const code = `${change.addPhoto ? "把照片放在這一行下面：\n\n\n\n" : ""}直接按下面的 Create 就會存檔，這段代碼不要改。\n\n<!-- sara:${data} -->`;
-      const page = `https://github.com/${REPO}/issues/new?title=${encodeURIComponent(`${change.op === "delete" ? "刪除" : "存"}${{ recipes: "配方", dishes: "菜色", orders: "訂單", wishes: "許願" }[change.kind]}：${name}`)}`;
+      const page = `https://github.com/${REPO}/issues/new?title=${encodeURIComponent(`${{ save: "存", delete: "刪除", clear: "清除" }[change.op]}${{ recipes: "配方", dishes: "菜色", orders: "訂單", wishes: "許願" }[change.kind]}：${name}`)}`;
       const url = `${page}&body=${encodeURIComponent(code)}`;
       return url.length < 7000 ? { url, photo: !!change.addPhoto } : { url: page, code, long: true, photo: !!change.addPhoto };
     },
