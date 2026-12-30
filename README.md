@@ -1,9 +1,11 @@
 # Sara Bakery
 
-我的麵包食譜網站。純靜態網頁，不需要安裝或編譯；配方存在 Firebase 的資料庫，要登入才看得到。
+麵包食譜和點菜單，在同一個網址切換，手機和電腦都能用。純靜態網頁，不需要安裝或編譯；所有資料存在這個存放庫的 `data.json`。
 
-- **新增、編輯、刪除配方：** 登入網站後，在「管理配方」或食譜頁操作
-- **帳號：** 在 Firebase 的 Authentication 新增，並把 email 加進資料庫規則。規則範本在 `firestore.rules`；真的 email 只填在 Firebase，不要寫進這個公開的存放庫
-- **範例食譜：** 在 `recipes.js`，這個檔案是公開的，不要把私人配方寫進去
+- **存檔：** 在網站上按存檔或送出，會打開 GitHub 的新增 issue 頁，按 **Create** 就好。GitHub Actions 會寫進 `data.json` 並關掉那個 issue
+- **誰能存檔和點餐：** 這個存放庫有寫入權限的 GitHub 帳號。其他人送出的 issue 不會存檔。要多一個人，就把對方加成 collaborator，權限選 Write
+- **都是公開的：** 配方、菜單、訂單、許願和上面的名字，任何人都看得到
+- **照片：** 編輯時勾「存檔時放新照片」，再把照片放進 GitHub 那一頁的內容格。照片會縮小並去掉拍攝地點，存到 `photos/`。原始照片仍留在那個 issue 裡，也是公開的
+- **改錯或誤刪：** 從 `data.json` 的 commit 紀錄找回舊內容
 
-改了 `app.js`、`config.js`、`recipes.js` 或 `style.css` 之後，把三個 `.html` 裡的 `?v=` 後面換成新的值，瀏覽器才會立刻拿到新版。
+改了任何 `.js` 或 `style.css` 之後，把 `index.html` 裡的 `?v=` 換成新的值，瀏覽器才會立刻拿到新版。

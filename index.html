@@ -4,34 +4,47 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sara Bakery 麵包食譜</title>
-<meta name="description" content="Sara Bakery 的家庭麵包食譜，份量可以自動換算。">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<meta name="description" content="Sara Bakery 的麵包食譜和點菜單。">
 <link href="https://fonts.googleapis.com/css2?family=Huninn&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261229d">
+<link rel="stylesheet" href="style.css?v=1">
 </head>
 <body>
-<header class="hero">
-  <div class="hero-text">
-    <h1>Sara Bakery</h1>
-    <p>我的麵包食譜。選一款，輸入想做的數量，材料會自動換算。</p>
-    <a class="button" href="#recipes">看食譜</a>
-    <a class="button" id="new" href="edit.html" hidden>新增配方</a>
-  </div>
-  <div class="table" id="hero" aria-hidden="true"></div>
-</header>
-<main id="recipes" class="wrap">
-  <div class="tools">
-    <h2>今天烤什麼</h2>
-    <input id="search" type="search" placeholder="搜尋麵包或材料" aria-label="搜尋麵包或材料">
-  </div>
-  <div class="filters" id="filters" role="group" aria-label="分類"></div>
-  <p><small>目前的範例食譜尚未試做。</small></p>
-  <div class="grid" id="grid" aria-live="polite"><p>載入中…如果一直停在這裡，請重新整理這一頁。</p></div>
-</main>
-<footer>Sara Bakery<br><a href="edit.html"><small>管理配方</small></a></footer>
-<script src="config.js?v=20261229d"></script>
-<script src="recipes.js?v=20261229d"></script>
-<script src="app.js?v=20261229d"></script>
+<p class="notice" id="notice" role="status" hidden></p>
+<div id="app"><p class="wrap">載入配方中…</p></div>
+<template id="edit-view"><main class="wrap narrow">
+  <form id="edit" novalidate>
+    <p>有 * 的一定要填，其他可以之後再補。按存檔後會打開 GitHub，在那裡再按一次送出就好。</p>
+    <label>配方名稱 *<input id="f-name" name="name" maxlength="60" placeholder="例如：蜂蜜吐司"></label>
+    <div class="row">
+      <label>可以做幾份 *<input id="f-count" name="count" type="number" min="1" max="200" step="1" inputmode="numeric" value="1"></label>
+      <label>單位<input id="f-unit" name="unit" maxlength="10" list="units" placeholder="個"></label>
+      <label>分類<input id="f-category" name="category" maxlength="20" list="cats" placeholder="其他"></label>
+    </div>
+    <h2>材料 *</h2>
+    <p><small>重量單位是公克。按 Enter 會跳到下一格，最後一格會自動加一行。</small></p>
+    <div id="groups"></div>
+    <button type="button" class="soft" id="add-group">＋ 加一組材料（湯種、內餡…）</button>
+    <h2>做法</h2>
+    <label>一行寫一個步驟，不用打編號<textarea id="f-steps" name="steps" rows="7" placeholder="麵團材料揉到光滑&#10;發酵 60 分鐘"></textarea></label>
+    <div class="row">
+      <label>總時間<input id="f-time" name="time" maxlength="40" placeholder="約 3 小時"></label>
+      <label>烘烤<input id="f-bake" name="bake" maxlength="60" placeholder="180°C，35 分鐘"></label>
+    </div>
+    <h2>照片和其他</h2>
+    <div class="photo" id="photo-box"><div class="pic" id="photo-view"></div><div><label class="check"><input type="checkbox" id="f-addPhoto" name="addPhoto">存檔時放新照片</label><button type="button" class="soft" id="photo-off">改用插圖</button></div></div>
+    <label>一句介紹<input id="f-intro" name="intro" maxlength="100"></label>
+    <label>小提醒<input id="f-tip" name="tip" maxlength="200"></label>
+    <fieldset id="arts"><legend>沒有照片時顯示的插圖</legend></fieldset>
+    <p id="error" class="error" role="alert"></p>
+    <button class="button">存檔</button>
+  </form>
+  <datalist id="units"><option value="個"><option value="條"><option value="盤"></datalist>
+  <datalist id="cats"></datalist>
+  <datalist id="group-names"><option value="麵團"><option value="湯種"><option value="內餡"><option value="表面"></datalist>
+</main></template>
+<script src="clean.js?v=1"></script>
+<script src="backend.js?v=1"></script>
+<script src="menu.js?v=1"></script>
+<script src="app.js?v=1"></script>
 </body>
 </html>
