@@ -1,0 +1,21 @@
+# 網站按存檔後會開一個 issue；這裡檢查送出的人，再寫進 data.json。
+name: 存檔
+on:
+  issues:
+    types: [opened]
+permissions:
+  contents: write
+  issues: write
+jobs:
+  save:
+    # issue 的內容是外人也能寫的，只在腳本裡當資料讀，不放進任何指令
+    if: contains(github.event.issue.body, '<!-- sara:')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: node .github/save.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
