@@ -403,7 +403,17 @@
    "n": 6
   }
  },
- "dishes": {},
+ "dishes": {
+  "d-myaaqc42nns": {
+   "name": "123",
+   "category": "其他",
+   "note": "",
+   "photo": "",
+   "off": false,
+   "n": 1798644896210,
+   "rev": "myaaqc42z7z9"
+  }
+ },
  "orders": {},
  "wishes": {}
 }
